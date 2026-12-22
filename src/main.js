@@ -60,7 +60,7 @@ const SHOP_X = (WINDOW.x0 + WINDOW.x1) / 2;
 HOME.room = { seat: [SHOP_X, 0.3, 2.3], box: [SHOP_X + 2.75, -0.05] };
 const homeOf = () => tall ? view === 'title' ? HOME.tall : HOME.room : HOME.wide, BOX_S = 0.52;
 const VIEWS = {
-  title: () => tall ? { t: [0, 0.6, -2.3], a: 0.95, w: 7.4, h: 12.5 } : { t: [0, 1.0, -0.35], a: 1.0, w: 12.4, h: 8.3 },
+  title: () => tall ? { t: [0, 0.6, cam.aspect > 0.5 ? -1.85 : -2.3] /* short screens: a little higher, above Play */, a: 0.95, w: 7.4, h: 12.5 } : { t: [0, 1.0, -0.35], a: 1.0, w: 12.4, h: 8.3 },
   room: () => tall ? { t: [SHOP_X, 1.2, -2.1], a: 1.08, w: 8.2, h: 12 } : { t: [0.1, 2.3, -2.2], a: 1.14, w: 13, h: 9.4 },
   shop: () => ({ t: [SHOP_X, tall ? 3.0 : 3.45, WINDOW.z], a: 1.42, w: 4.7, h: 5.9 }),
   box: () => { const [x, z] = homeOf().box, { W, D } = box.userData; return { t: [x, 0.35, z - (tall ? 0.25 : 0.3)], a: 0.5, w: (W + 1.1) * BOX_S, h: (D + (tall ? 3.4 : 2.3)) * BOX_S }; },
@@ -480,6 +480,6 @@ function frame(ms) {
   /* weak phone: draw fewer pixels, then drop shadows */
   if (raw < 0.5 && ++frames > 60) { slow += raw > 0.03 ? 1 : 0; if (frames > 150) { if (slow > 45) { if (dpr > 0.8) { dpr = Math.max(0.75, dpr - 0.35); renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); } else house.sun.castShadow = false; } frames = 60; slow = 0; } }
 }
-Promise.all(['700 40px Andika', '200px Azim'].map(f => document.fonts.load(f))).catch(() => {}).then(() => { redrawFaces(); resize(); title(); placeAll(true); moveCam(0, true); step(0.016); renderer.render(scene, cam); requestAnimationFrame(frame); const l = $('#load'); l.style.opacity = 0; setTimeout(() => l.remove(), 600); });
+Promise.all(['400 40px Readable', '700 200px Readable'].map(f => document.fonts.load(f))).catch(() => {}).then(() => { redrawFaces(); resize(); title(); placeAll(true); moveCam(0, true); step(0.016); renderer.render(scene, cam); requestAnimationFrame(frame); const l = $('#load'); l.style.opacity = 0; setTimeout(() => l.remove(), 600); });
 if (TEST) window.__ft = { step: (s) => { for (let t = 0; t < s; t += 0.03) step(Math.min(0.03, s)); renderer.render(scene, cam); }, snap: () => { placeAll(true); moveCam(0, true); step(0.01); renderer.render(scene, cam); }, info: () => renderer.info.render, get game() { return game; }, get view() { return view; }, get caps() { return me.caps; }, set caps(v) { me.caps = v; }, get me() { return me; }, get opening() { return opening; }, get shopping() { return shopping; }, buy, mixScreen, wares, players, who, hub, shop, endless, pickFace, pickColour, burst, flip, fillBox, picture, ALL_WORDS, CARDS, A, play, title, practice, boxScreen, project, slateXY, on3, cards, level, scene, cam, check, putBlock, BLOCK_H, checkWriting };
 lookForNew = keepFresh(() => !!layer && layer.classList.contains('title'));

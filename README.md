@@ -26,4 +26,4 @@ Put your own recording in `my-sounds`, then double-click `Update sounds.bat`. Op
 - There are no names, photos or accounts.
 
 ## For people who change the code
-`npm install`, then `npm run build` (add `-- --audio` when words or sounds change). Words: `src/words.js`. Packs and levels: `src/players.js`. Letter blocks use the Azim font; other text uses Andika (SIL Open Font License). 3D: three.js (MIT). Voices: Kokoro.
+`npm install`, then `npm run build` (add `-- --audio` when words or sounds change). Words: `src/words.js`. Packs and levels: `src/players.js`. All writing uses the teacher's own font Readable (made from Azim). `tools/fonts/Azim.otf` is the old font, kept but not packed in the game any more. 3D: three.js (MIT). Voices: Kokoro.

@@ -11,12 +11,12 @@ export function ink(x, word, cx, base, k, wide = 13, col = null) { x.lineCap = x
 /* ---------- letter blocks: 1 wide ---------- */
 const BODY = [0xd9503c, 0x3f88c5, 0xec8a34, 0x5aa748, 0xf0b93a, 0x8a62b5], bodies = [], faces = {}; let top = null;
 export const BLOCK_H = 0.62;
-/* the letter on a block, as in the old Write Me: the Azim font, one size and one writing line for all 26, filling most of the face */
+/* the letter on a block, as in the old Write Me: the font Readable in bold, one size and one writing line for all 26, filling most of the face */
 let fit = null;
 function drawFace(x, ch) {
-  x.clearRect(0, 0, 192, 192); x.fillStyle = '#fff6df'; x.beginPath(); x.roundRect(4, 4, 184, 184, 26); x.fill(); x.font = '200px Azim'; x.lineJoin = 'round';
+  x.clearRect(0, 0, 192, 192); x.fillStyle = '#fff6df'; x.beginPath(); x.roundRect(4, 4, 184, 184, 26); x.fill(); x.font = '700 200px Readable';
   if (!fit) { const m = [...'abcdefghijklmnopqrstuvwxyz'].map(c => x.measureText(c)), up = Math.max(...m.map(q => q.actualBoundingBoxAscent)), down = Math.max(...m.map(q => q.actualBoundingBoxDescent)), wide = Math.max(...m.map(q => q.actualBoundingBoxRight + q.actualBoundingBoxLeft)); fit = { up, down, k: Math.min(162 / (up + down), 158 / wide) }; }
-  const m = x.measureText(ch), k = fit.k; x.save(); x.translate(96, 96 + (fit.up - fit.down) / 2 * k); x.scale(k, k); x.fillStyle = x.strokeStyle = 'aeiou'.includes(ch) ? VOWEL : INK; x.lineWidth = 5 / k; const at = -(m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2; x.fillText(ch, at, 0); x.strokeText(ch, at, 0); x.restore();
+  const m = x.measureText(ch), k = fit.k; x.save(); x.translate(96, 96 + (fit.up - fit.down) / 2 * k); x.scale(k, k); x.fillStyle = 'aeiou'.includes(ch) ? VOWEL : INK; const at = -(m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2; x.fillText(ch, at, 0); x.restore();
 }
 /* blocks made before the font was ready are drawn again */
 export function redrawFaces() { fit = null; for (const ch in faces) { const t = faces[ch].map; drawFace(t.image.getContext('2d'), ch); t.needsUpdate = true; } }
@@ -39,10 +39,10 @@ export function makeStrip(n, pitch) {
 
 /* ---------- cards: 1 wide, 1.34 high, lying flat, the top edge away from us ---------- */
 export const CARD_H = 1.34, LEVEL = [['#5aa748', '#a7d58c'], ['#8e9aa3', '#e3e9ed'], ['#c98f1d', '#ffe07a'], ['#7a4fb5', '#ffb3e0']];
-/* the word on a card: Azim, like the blocks. Every word has the same size and writing line, only a very wide one is smaller. Vowels are red */
+/* the word on a card: Readable, like the blocks. Every word has the same size and writing line, only a very wide one is smaller. Vowels are red */
 function cardWord(x, word, cx) {
-  x.font = '200px Azim'; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; const m = [...'bdfhklgjpqy'].map(c => x.measureText(c)), up = Math.max(...m.map(q => q.actualBoundingBoxAscent)), down = Math.max(...m.map(q => q.actualBoundingBoxDescent)), wide = x.measureText(word).width, k = Math.min(100 / up, 48 / down, 300 / wide);
-  x.save(); x.translate(cx - wide * k / 2, 432); x.scale(k, k); x.lineWidth = 5 / k; [...word].forEach((ch, i) => { x.fillStyle = x.strokeStyle = 'aeiou'.includes(ch) ? VOWEL : INK; const at = x.measureText(word.slice(0, i)).width; x.fillText(ch, at, 0); x.strokeText(ch, at, 0); }); x.restore();
+  x.font = '700 200px Readable'; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; const m = [...'bdfhklgjpqy'].map(c => x.measureText(c)), up = Math.max(...m.map(q => q.actualBoundingBoxAscent)), down = Math.max(...m.map(q => q.actualBoundingBoxDescent)), wide = x.measureText(word).width, k = Math.min(100 / up, 48 / down, 300 / wide);
+  x.save(); x.translate(cx - wide * k / 2, 432); x.scale(k, k); [...word].forEach((ch, i) => { x.fillStyle = 'aeiou'.includes(ch) ? VOWEL : INK; const at = x.measureText(word.slice(0, i)).width; x.fillText(ch, at, 0); }); x.restore();
 }
 export function makeCard(word, picture, level = 0, have = 0, need = 0) {
   const g = new THREE.Group(), b = new Builder(), [edge, light] = LEVEL[level]; b.add(G.rbox(1, 0.05, CARD_H, 0.022), edge, { p: [0, 0.025, 0] }); g.add(softEdge(b.build({ outline: 0.018 })));

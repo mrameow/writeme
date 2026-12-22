@@ -28,8 +28,8 @@ Hard (20): frog crab milk drum / duck sock (ck) / fish shell (sh, ll) / chick (c
 ## Teacher changes while building
 - The child was too small. First screen: a big child.
 - The hand must not follow the pupil. It only shows how to write the letters, then leaves. Two hands clap for a good word.
-- Letters on the blocks: like the old game: Azim font, one size and one writing line, filling most of the block.
-- Words on the cards and the Letter sounds screen: Azim font too. The blackboard keeps the game's own letter lines, because they check the writing.
+- Letters on the blocks: the font Readable in bold (the teacher's own font, made from Azim), one size and one writing line, filling most of the block.
+- Words on the cards and the Letter sounds screen: Readable too, like all other writing in the game. The blackboard keeps the game's own letter lines, because they check the writing.
 - Blocks feel solid: they leave an empty place, stay under the finger, float and lean while moving; when the finger stops they slow down and settle softly in about a second (not a sudden stop, not swinging). The block NEVER changes size while it moves; only its shadow shows it floats, never push the other blocks, slide smoothly from hole to hole with a click, and land with a knock (the teacher likes the landing: keep it). Placed blocks can be picked up again. This is about the FEEL, not the look.
 - My box picture: a wooden box with three cards standing in it.
 - All 26 blocks the same size, letters too. While playing the camera looks straight down, so none looks bigger.

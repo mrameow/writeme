@@ -1,10 +1,10 @@
 :root { --u: clamp(7.5px, min(2.4vw, 2.05vh + 2.2px), 19px); --ink: #3a2413; --wood: #b9803f; --cane: #e9cb86; --go: #6fae3a; }
 @media (orientation: portrait) { :root { --u: clamp(9px, 2.75vw, 20px); } }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #c99a5e; font-family: Andika, sans-serif; color: var(--ink); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #c99a5e; font-family: Readable, sans-serif; color: var(--ink); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #ui { position: fixed; inset: 0; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-#ui button { pointer-events: auto; font: 700 calc(var(--u) * 2.1)/1 Andika, sans-serif; color: var(--ink); border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+#ui button { pointer-events: auto; font: 700 calc(var(--u) * 2.1)/1 Readable, sans-serif; color: var(--ink); border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
 #ui button:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
 svg { display: block; width: 100%; height: 100%; }
 [hidden] { display: none !important; }
@@ -121,15 +121,23 @@ svg { display: block; width: 100%; height: 100%; }
 @media (orientation: landscape) { .opens .dock { left: 0 !important; } }
 /* 26 letters and 13 teams */
 .letters { --s: min(7.2vw, 16.4vh, 100px) !important; width: calc(var(--s) * 12.4) !important; } @media (orientation: portrait) { .letters { --s: min(13.6vw, 7.9vh, 100px) !important; width: calc(var(--s) * 6.7) !important; } }
-/* letter sounds: Azim, like the blocks and the cards. One size and one writing line for all */
-#ui .letter { display: flex; align-items: center; justify-content: center; } #ui .letter .az { font: 400 calc(var(--s) * .72)/1 Azim, Andika, sans-serif; -webkit-text-stroke: calc(var(--s) * .02) currentColor; color: #3a2413; white-space: nowrap; } #ui .letter u { text-decoration: none; color: #c2351f; }
+/* letter sounds: Readable, like the blocks and the cards. One size and one writing line for all */
+#ui .letter { display: flex; align-items: center; justify-content: center; } #ui .letter .az { font: 700 calc(var(--s) * .78)/1 Readable, sans-serif; color: #3a2413; white-space: nowrap; } #ui .letter u { text-decoration: none; color: #c2351f; }
 /* the room as the menu, and the shop at the window */
 .pin { position: absolute; left: 0; top: 0; z-index: 4; }
 #ui .sign { height: auto; padding: calc(var(--u) * .5) calc(var(--u) * 1.5) calc(var(--u) * .6) calc(var(--u) * .8); font-size: max(19px, calc(var(--u) * 2.5)) !important; white-space: nowrap; } #ui .sign i { width: max(34px, calc(var(--u) * 4.4)); height: max(34px, calc(var(--u) * 4.4)); }
 #ui .price-tag { --t: min(23vw, 17.5vh, 190px); gap: 0; padding: calc(var(--t) * .06) calc(var(--t) * .12); background: linear-gradient(#fff6df, #f0d59c); border: 3px solid var(--ink); border-radius: calc(var(--t) * .14); box-shadow: 0 calc(var(--t) * .05) 0 #7a4d22; font-size: calc(var(--t) * .17); line-height: 1.2; transition: opacity .2s; } #ui .price-tag .price { font-size: calc(var(--t) * .27); } #ui .price-tag small { font-size: max(14px, calc(var(--t) * .15)); white-space: nowrap; } #ui .price-tag.poor { filter: saturate(.35) brightness(.92); } #ui .price-tag.gone { opacity: 0; pointer-events: none; }
 .packs.mixes { --t: min(30vw, 38vh, 250px); } @media (orientation: portrait) { .packs.mixes { --t: min(38vw, 28vh, 240px); } }
 @media (orientation: portrait) { #ui .sign { font-size: max(17px, calc(var(--u) * 2.1)) !important; padding-right: calc(var(--u) * 1.1); } #ui .sign i { width: max(28px, calc(var(--u) * 3.6)); height: max(28px, calc(var(--u) * 3.6)); } }
-@media (orientation: portrait) { .play .dock:has(.btn:nth-child(3)) { gap: calc(var(--u) * .5); } .play .dock:has(.btn:nth-child(3)) .btn { padding-inline: calc(var(--u) * .8) !important; font-size: calc(var(--u) * 1.9) !important; } .play .dock:has(.btn:nth-child(3)) .btn i { width: calc(var(--u) * 3.4); height: calc(var(--u) * 3.4); } }
+@media (orientation: portrait) { .play .dock:has(.btn:nth-child(3)) { gap: calc(var(--u) * .5); } .play .dock:has(.btn:nth-child(3)) .btn { gap: calc(var(--u) * .45); padding-inline: calc(var(--u) * .55) !important; font-size: calc(var(--u) * 1.9) !important; } .play .dock:has(.btn:nth-child(3)) .btn i { width: calc(var(--u) * 2.9); height: calc(var(--u) * 2.9); } }
 
 /* a Home button in the left corner: the logo and the buttons under it stand beside it */
 @media (orientation: landscape) { .title.homed { --side: calc(var(--u) * 2.4 + max(46px, var(--u) * 4.6) + env(safe-area-inset-left)); --lw: min(39vw, 84vh); } .title.homed .logo { left: var(--side); } .title.homed .logo img { width: var(--lw); } #ui .title.homed .menu { left: var(--side); width: var(--lw); top: calc(var(--lw) * .69 + var(--u) * 2.6); } }
+
+/* short phones and tablets held upright: Play stays under the small blackboard. */
+@media (orientation: portrait) and (min-aspect-ratio: 1/2) { .title .logo img { width: min(62vw, 36vh); } #ui .title .menu { gap: calc(var(--u) * 1.1); bottom: calc(var(--u) * 1.4 + env(safe-area-inset-bottom)); } #ui .title .btn.go { height: calc(var(--u) * 6.4); } #ui .title .menu .btn:not(.go) { height: 46px; } }
+@media (orientation: portrait) and (min-aspect-ratio: 1/2) and (min-width: 600px) { #ui .title .menu { gap: calc(var(--u) * .9); bottom: calc(var(--u) * 1.2 + env(safe-area-inset-bottom)); } #ui .title .btn.go { height: calc(var(--u) * 5); font-size: calc(var(--u) * 3.2) !important; } #ui .title .btn.go i { width: calc(var(--u) * 3.8); height: calc(var(--u) * 3.8); } #ui .title .menu .btn:not(.go) { height: calc(var(--u) * 3.6); font-size: calc(var(--u) * 1.9) !important; } #ui .title .menu .btn:not(.go) i { width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); } }
+
+/* green buttons: made by _shared/game-kit/green-button.mjs */
+.btn.go, .btn.go small { text-shadow: 0 .07em 0 var(--ink); -webkit-text-stroke: .19em var(--ink); paint-order: stroke fill; letter-spacing: .035em; }
+/* end of green buttons */
