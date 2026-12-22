@@ -133,3 +133,6 @@ svg { display: block; width: 100%; height: 100%; }
 .packs.mixes { --t: min(30vw, 38vh, 250px); } @media (orientation: portrait) { .packs.mixes { --t: min(38vw, 28vh, 240px); } }
 @media (orientation: portrait) { #ui .sign { font-size: max(17px, calc(var(--u) * 2.1)) !important; padding-right: calc(var(--u) * 1.1); } #ui .sign i { width: max(28px, calc(var(--u) * 3.6)); height: max(28px, calc(var(--u) * 3.6)); } }
 @media (orientation: portrait) { .play .dock:has(.btn:nth-child(3)) { gap: calc(var(--u) * .5); } .play .dock:has(.btn:nth-child(3)) .btn { padding-inline: calc(var(--u) * .8) !important; font-size: calc(var(--u) * 1.9) !important; } .play .dock:has(.btn:nth-child(3)) .btn i { width: calc(var(--u) * 3.4); height: calc(var(--u) * 3.4); } }
+
+/* a Home button in the left corner: the logo and the buttons under it stand beside it */
+@media (orientation: landscape) { .title.homed { --side: calc(var(--u) * 2.4 + max(46px, var(--u) * 4.6) + env(safe-area-inset-left)); --lw: min(39vw, 84vh); } .title.homed .logo { left: var(--side); } .title.homed .logo img { width: var(--lw); } #ui .title.homed .menu { left: var(--side); width: var(--lw); top: calc(var(--lw) * .69 + var(--u) * 2.6); } }

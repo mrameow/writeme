@@ -9,7 +9,7 @@ import { makePerson } from './people.js';
 import { makeParticles } from './effects.js';
 import { makeObject } from './objects.js';
 import { wordLayout, checkWriting } from './handwriting.js';
-import { keepFresh, version } from './update.js';
+import { keepFresh, version } from './update.js'; import { homeButton, screenButton } from './hub.js';
 import { LETTERS, TEAMS, CARDS, ALL_WORDS, partOf } from './words.js';
 import { ICON } from './icons.js';
 import { FACES, COLOURS, COST, LEVEL_NAME, PACKS, newPlayer, mend, openPack } from './players.js';
@@ -188,7 +188,8 @@ function title() {
   clean(); view = 'title'; showDeco(true); openLid(false); kid.userData.pose('sitwave'); after(2.4, () => kid.userData.pose('sit'));
   const L = newLayer('title'); el('div', 'logo', '<h1><img src="logo.png" alt="Write Me" draggable="false"></h1>', L);
   const menu = el('div', 'menu', '', L), go = button('btn go', 'play', 'Play', menu, () => { A.fx('yes'); who(); }); button('btn', 'ear', 'Letter sounds', menu, practice);
-  const c = el('div', 'corner r', '', L); musicButton(c); if (document.fullscreenEnabled) button('btn round small', 'full', '', c, () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }, 'Full screen');
+  const c = el('div', 'corner r', '', L); musicButton(c); screenButton((tap) => button('btn round small', 'full', '', c, tap, 'Full screen'));
+  homeButton((tap) => { if (!L.isConnected) return; L.classList.add('homed'); button('btn round small', 'home', '', el('div', 'corner l', '', L), () => { A.fx('tap'); tap(); }, 'All games'); }); /* homed: the logo and Play move right to make room */
   el('div', 'ver', 'v' + version, L); point(onEl(go), 2.5); lookForNew();
 }
 function practice() {
