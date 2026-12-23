@@ -9,20 +9,22 @@ import { makePerson } from './people.js';
 import { makeParticles } from './effects.js';
 import { makeObject } from './objects.js';
 import { wordLayout, checkWriting } from './handwriting.js';
-import { keepFresh, version } from './update.js'; import { homeButton, screenButton } from './hub.js';
+import { keepFresh, version } from './update.js'; import { homeButton, screenButton } from './hub.js'; import * as W from './who.js';
 import { LETTERS, TEAMS, CARDS, ALL_WORDS, partOf } from './words.js';
 import { ICON } from './icons.js';
-import { FACES, COLOURS, COST, LEVEL_NAME, PACKS, newPlayer, mend, openPack } from './players.js';
+import { COST, LEVEL_NAME, PACKS, newPlayer, mend, openPack } from './players.js';
 import * as A from './audio.js';
 
 /* ---------- saved progress ---------- */
 const TEST = location.search === '?test'; /* testing never touches a child's progress */
 const load = (k, d) => { if (TEST) return d; try { return JSON.parse(localStorage.getItem('writeme3d-' + k)) ?? d; } catch (e) { return d; } };
 const save = (k, v) => { if (TEST) return; try { localStorage.setItem('writeme3d-' + k, JSON.stringify(v)); } catch (e) { /* private window: play without saving */ } };
-const players = mend(load('players', [])), level = {}; /* card levels: 0 = trace, 1 or more = write alone */
-let me = null; /* the pupil who plays now */
-const keep = () => { save('players', players); if (me) for (const w of ALL_WORDS) level[w] = me.cards[w] ? me.cards[w].lv : 0; };
-if (TEST) { me = newPlayer('frog', 0); me.cards = { mat: { lv: 0, n: 1 }, fish: { lv: 0, n: 0 }, cat: { lv: 1, n: 2 }, sun: { lv: 2, n: 3 }, hut: { lv: 3, n: 0 } }; players.push(me); keep(); }
+const level = {}; /* card levels: 0 = trace, 1 or more = write alone */
+let me = null; /* the cards and caps of the pupil who plays now */
+const keep = () => { if (me && !TEST) { W.save('writeme3d-player', me); W.prize('writeme', Object.keys(me.cards).length, ALL_WORDS.length, 'cards'); } if (me) for (const w of ALL_WORDS) level[w] = me.cards[w] ? me.cards[w].lv : 0; };
+if (TEST) { me = newPlayer('frog', 0); me.cards = { mat: { lv: 0, n: 1 }, fish: { lv: 0, n: 0 }, cat: { lv: 1, n: 2 }, sun: { lv: 2, n: 3 }, hut: { lv: 3, n: 0 } }; keep(); }
+function loadMe() { if (TEST) return; me = W.now() ? mend(W.load('writeme3d-player', null)) : null; if (me) keep(); }
+loadMe(); W.setup({ sound: (k) => { A.start(); A.fx(k === 'yes' ? 'yes' : k === 'no' ? 'no' : 'tap'); }, changed() { const inRoom = layer && layer.classList.contains('hub'); loadMe(); inRoom && me ? enter() : title(); } });
 A.setMusic(load('music', true) !== false);
 
 /* ---------- page ---------- */
@@ -187,9 +189,9 @@ let lookForNew = () => {};
 function title() {
   clean(); view = 'title'; showDeco(true); openLid(false); kid.userData.pose('sitwave'); after(2.4, () => kid.userData.pose('sit'));
   const L = newLayer('title'); el('div', 'logo', '<h1><img src="logo.png" alt="Write Me" draggable="false"></h1>', L);
-  const menu = el('div', 'menu', '', L), go = button('btn go', 'play', 'Play', menu, () => { A.fx('yes'); who(); }); button('btn', 'ear', 'Letter sounds', menu, practice);
-  const c = el('div', 'corner r', '', L); musicButton(c); screenButton((tap) => button('btn round small', 'full', '', c, tap, 'Full screen'));
-  homeButton((tap) => { if (!L.isConnected) return; L.classList.add('homed'); button('btn round small', 'home', '', el('div', 'corner l', '', L), () => { A.fx('tap'); tap(); }, 'All games'); }); /* homed: the logo and Play move right to make room */
+  const menu = el('div', 'menu', '', L), go = button('btn go', 'play', 'Play', menu, () => { A.fx('yes'); W.need(enter); }); button('btn', 'ear', 'Letter sounds', menu, practice);
+  W.chip(L); const c = el('div', 'corner r', '', L); musicButton(c); screenButton((tap) => button('btn round small', 'full', '', c, tap, 'Full screen'));
+  homeButton((tap) => { if (!L.isConnected) return; button('btn round small', 'home', '', el('div', 'corner l', '', L), () => { A.fx('tap'); tap(); }, 'All games'); });
   el('div', 'ver', 'v' + version, L); point(onEl(go), 2.5); lookForNew();
 }
 function practice() {
@@ -197,37 +199,14 @@ function practice() {
   const first = [...LETTERS, ...Object.keys(TEAMS)].map(ch => { const v = 'aeiou'.includes(ch), b = button(`letter ${v ? 'v' : ''} ${ch.length > 1 ? 'team' : ''}`, null, '', grid, () => { const mine = ++turnNo; A.start().then(() => { if (mine !== turnNo || !b.isConnected) return; for (const x of grid.children) x.classList.remove('lit'); b.classList.add('lit', 'heard'); after(Math.max(0.45, A.sound(ch)), () => { if (mine === turnNo) b.classList.remove('lit'); }); }); point(null); }, 'letter ' + ch); b.innerHTML = `<span class="az">${[...ch].map(c => 'aeiou'.includes(c) ? `<u>${c}</u>` : c).join('')}</span>`; return b; })[0];
   corner(L, title); point(onEl(first), 2);
 }
-/* ---------- who is playing: one animal on one colour for each pupil ---------- */
-const faces = {}, faceURL = (w) => faces[w] ||= picture(w).toDataURL();
-const face = (p, cls = '') => `<i class="face ${cls}" style="background:${COLOURS[p.colour]}"><img src="${faceURL(p.face)}" alt="" draggable="false"></i>`;
+/* ---------- who is playing: the same players as in the menu and the other games (who.js) ---------- */
 const tile = (html, parent, fn, name, cls = '') => { const b = button('tile ' + cls, null, '', parent, fn, name); b.innerHTML = html; return b; };
-function who(remove = false) {
-  if (!players.length) return pickFace(); clean(); view = 'title'; openLid(false); const L = newLayer('board pick'); corner(L, remove ? () => who() : title, remove ? 'back' : 'home', remove ? 'Back' : 'Home');
-  el('h2', '', remove ? 'Remove who?' : 'Who is playing?', L); const grid = el('div', 'tiles', '', L);
-  const tiles = players.map(p => tile(face(p) + (remove ? `<em class="cross">${ICON.no}</em>` : `<span class="mini"><i>${ICON.cap}</i>${p.caps}</span>`), grid, () => { A.fx('tap'); if (remove) return sure(p); choose(p); }, p.face)); donePics();
-  if (remove) return; const add = tile(`<i class="face plus">${ICON.plus}</i><span class="mini">New</span>`, grid, () => { A.fx('tap'); pickFace(); }, 'New player'); point(onEl(tiles[0]), 3);
-  /* for the teacher: hold the bin for a moment, so a child does not open it by accident */
-  const bin = button('btn round small', 'bin', '', $('.corner.r', L), () => {}, 'Hold to remove a player'); let held = null; const tip = el('div', 'tip', 'Hold', bin); bin.addEventListener('pointerdown', () => { tip.classList.add('on'); held = after(1.2, () => { A.fx('tap'); who(true); }); }); for (const n of ['pointerup', 'pointerleave', 'pointercancel']) bin.addEventListener(n, () => { drop(held); after(0.8, () => tip.classList.remove('on')); });
-}
-function sure(p) {
-  clean(); view = 'title'; const L = newLayer('board pick'); el('h2', '', 'Remove this player?', L); el('div', 'one', face(p, 'big'), L); el('p', 'note', 'All cards and caps will be gone.', L); const row = el('div', 'row', '', L);
-  button('btn', 'back', 'No', row, () => { A.fx('tap'); who(); }).dataset.back = ''; button('btn', 'bin', 'Yes', row, () => { A.fx('wipe'); players.splice(players.indexOf(p), 1); if (me === p) me = null; keep(); who(); });
-}
-const taken = (f, c) => players.some(p => p.face === f && p.colour === c), full = (f) => COLOURS.every((_, c) => taken(f, c));
-function pickFace() {
-  clean(); view = 'title'; openLid(false); const L = newLayer('board pick'); corner(L, players.length ? () => who() : title, players.length ? 'back' : 'home', 'Back'); el('h2', '', 'Pick your animal', L); const grid = el('div', 'tiles', '', L);
-  for (const f of FACES) if (!full(f)) tile(face({ face: f, colour: 5 }), grid, () => { A.fx('tap'); pickColour(f); }, f); donePics();
-}
-function pickColour(f) {
-  clean(); view = 'title'; const L = newLayer('board pick'); corner(L, pickFace, 'back', 'Back'); el('h2', '', 'Pick your colour', L); const grid = el('div', 'tiles few', '', L);
-  COLOURS.forEach((_, c) => { if (!taken(f, c)) tile(face({ face: f, colour: c }), grid, () => { if (taken(f, c)) return; const p = newPlayer(f, c); players.push(p); A.fx('yes'); choose(p); }, 'colour ' + (c + 1)); });
-}
-function choose(p) { me = p; page = 0; done.clear(); keep(); hub(); }
+function enter() { page = 0; done.clear(); hub(); }
 
 /* ---------- the pupil's own screen ---------- */
 /* the room is the menu: the box = pick a card, the basket of blocks = mix, the window = buy a pack */
 function hub() {
-  clean(); view = 'room'; showDeco(true); openLid(false); run = null; const L = newLayer('hub'), c = el('div', 'corner l', '', L); button('btn round small', 'home', '', c, () => { A.fx('tap'); title(); }, 'Home'); tile(face(me), c, () => { A.fx('tap'); who(); }, 'Change player', 'me'); counter(L); musicButton(el('div', 'corner r', '', L)); donePics();
+  clean(); view = 'room'; showDeco(true); openLid(false); run = null; const L = newLayer('hub'), c = el('div', 'corner l', '', L); button('btn round small', 'home', '', c, () => { A.fx('tap'); title(); }, 'Home'); W.chip(L); counter(L); musicButton(el('div', 'corner r', '', L)); donePics();
   const go = (fn) => () => { A.fx('tap'); fn(); }, sign = (icon, text, o, y, z, fn) => pin(L, `<i>${ICON[icon]}</i><span>${text}</span>`, 'btn sign', go(fn), text, () => { o.getWorldPosition(v3); return project(v3.x, y, v3.z + z); });
   const b = sign('box', 'My box', box, 0, box.userData.D / 2 * BOX_S + (tall ? 0.1 : 0.75), () => boxScreen()); sign('mix', 'Mix', deco.basket, 0, tall ? 0.95 : 1.55, mixScreen); const k = sign('pack', 'Shop', wares[1], WINDOW.y0 - 0.05, 0.4, shop);
   const rich = me.caps >= PACKS[0].price; if (rich) { seller.userData.pose('wave'); seller.userData.look('happy'); say('Buy a pack!', 4, seller); } else say('Pick a card!', 3); point(onEl(rich ? k : b), 3);
@@ -437,7 +416,7 @@ const owner = (o, list) => { while (o && !list.includes(o)) o = o.parent; return
 const onSlate = (e) => { aim(e); const g = game, u = g.slate.userData, p = floorAt(0.142), k = u.c.width / u.w; return [(p.x - g.slate.position.x + u.w / 2) * k, (p.z - g.slate.position.z + u.d / 2) * k]; };
 canvas.addEventListener('pointerdown', (e) => {
   A.start(); idle = 0; aim(e);
-  if (view === 'title' && layer.classList.contains('title')) { const h = ray.intersectObject(box, true)[0]; if (h) { A.fx('yes'); who(); } return; }
+  if (view === 'title' && layer.classList.contains('title')) { const h = ray.intersectObject(box, true)[0]; if (h) { A.fx('yes'); W.need(enter); } return; }
   if (view === 'room' && layer.classList.contains('hub')) { const hit = (...o) => ray.intersectObjects(o, true)[0]; if (hit(box)) { A.fx('tap'); boxScreen(); } else if (hit(deco.basket, deco.inside)) { A.fx('tap'); mixScreen(); } else if (hit(stall)) { A.fx('tap'); shop(); } else if (hit(kid)) { A.fx('tick'); kid.userData.pose('sitwave'); say('Hello!', 2); after(1.6, () => kid.userData.pose('sit')); } return; }
   if (view === 'shop' && shopping) { const h = ray.intersectObjects(wares, true)[0], g = h && owner(h.object, wares); if (g) buy(wares.indexOf(g)); return; }
   if (view === 'box') { const h = ray.intersectObjects(cards, true)[0], c = h && owner(h.object, cards); if (c) play(c.userData.word, c); return; }
@@ -476,10 +455,10 @@ function step(dt) {
   overlay();
 }
 function frame(ms) {
-  requestAnimationFrame(frame); if (window.__ft && window.__ft.freeze) return; const raw = (ms - last) / 1000 || 0; last = ms; step(Math.min(raw, 0.05)); renderer.render(scene, cam);
+  requestAnimationFrame(frame); if (W.isOpen()) { last = ms; return; } if (window.__ft && window.__ft.freeze) return; const raw = (ms - last) / 1000 || 0; last = ms; step(Math.min(raw, 0.05)); renderer.render(scene, cam);
   /* weak phone: draw fewer pixels, then drop shadows */
   if (raw < 0.5 && ++frames > 60) { slow += raw > 0.03 ? 1 : 0; if (frames > 150) { if (slow > 45) { if (dpr > 0.8) { dpr = Math.max(0.75, dpr - 0.35); renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); } else house.sun.castShadow = false; } frames = 60; slow = 0; } }
 }
 Promise.all(['400 40px Readable', '700 200px Readable'].map(f => document.fonts.load(f))).catch(() => {}).then(() => { redrawFaces(); resize(); title(); placeAll(true); moveCam(0, true); step(0.016); renderer.render(scene, cam); requestAnimationFrame(frame); const l = $('#load'); l.style.opacity = 0; setTimeout(() => l.remove(), 600); });
-if (TEST) window.__ft = { step: (s) => { for (let t = 0; t < s; t += 0.03) step(Math.min(0.03, s)); renderer.render(scene, cam); }, snap: () => { placeAll(true); moveCam(0, true); step(0.01); renderer.render(scene, cam); }, info: () => renderer.info.render, get game() { return game; }, get view() { return view; }, get caps() { return me.caps; }, set caps(v) { me.caps = v; }, get me() { return me; }, get opening() { return opening; }, get shopping() { return shopping; }, buy, mixScreen, wares, players, who, hub, shop, endless, pickFace, pickColour, burst, flip, fillBox, picture, ALL_WORDS, CARDS, A, play, title, practice, boxScreen, project, slateXY, on3, cards, level, scene, cam, check, putBlock, BLOCK_H, checkWriting };
-lookForNew = keepFresh(() => !!layer && layer.classList.contains('title'));
+if (TEST) window.__ft = { step: (s) => { for (let t = 0; t < s; t += 0.03) step(Math.min(0.03, s)); renderer.render(scene, cam); }, snap: () => { placeAll(true); moveCam(0, true); step(0.01); renderer.render(scene, cam); }, info: () => renderer.info.render, get game() { return game; }, get view() { return view; }, get caps() { return me.caps; }, set caps(v) { me.caps = v; }, get me() { return me; }, get opening() { return opening; }, get shopping() { return shopping; }, buy, mixScreen, wares, hub, shop, endless, burst, flip, fillBox, picture, ALL_WORDS, CARDS, A, play, title, practice, boxScreen, project, slateXY, on3, cards, level, scene, cam, check, putBlock, BLOCK_H, checkWriting };
+lookForNew = keepFresh(() => !!layer && layer.classList.contains('title') && !W.isOpen());

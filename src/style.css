@@ -131,12 +131,13 @@ svg { display: block; width: 100%; height: 100%; }
 @media (orientation: portrait) { #ui .sign { font-size: max(17px, calc(var(--u) * 2.1)) !important; padding-right: calc(var(--u) * 1.1); } #ui .sign i { width: max(28px, calc(var(--u) * 3.6)); height: max(28px, calc(var(--u) * 3.6)); } }
 @media (orientation: portrait) { .play .dock:has(.btn:nth-child(3)) { gap: calc(var(--u) * .5); } .play .dock:has(.btn:nth-child(3)) .btn { gap: calc(var(--u) * .45); padding-inline: calc(var(--u) * .55) !important; font-size: calc(var(--u) * 1.9) !important; } .play .dock:has(.btn:nth-child(3)) .btn i { width: calc(var(--u) * 2.9); height: calc(var(--u) * 2.9); } }
 
-/* a Home button in the left corner: the logo and the buttons under it stand beside it */
-@media (orientation: landscape) { .title.homed { --side: calc(var(--u) * 2.4 + max(46px, var(--u) * 4.6) + env(safe-area-inset-left)); --lw: min(39vw, 84vh); } .title.homed .logo { left: var(--side); } .title.homed .logo img { width: var(--lw); } #ui .title.homed .menu { left: var(--side); width: var(--lw); top: calc(var(--lw) * .69 + var(--u) * 2.6); } }
+/* wide screen: the logo stands on the left, under the Home button and the picture, and Play under it */
+@media (orientation: landscape) { .title { --small: max(46px, var(--u) * 4.6); --lt: calc(var(--u) * 2.6 + var(--small) + env(safe-area-inset-top)); --lw: min(38vw, (100vh - var(--small) - var(--u) * 18.6) / .69); --ls: calc(var(--u) * 2.4 + env(safe-area-inset-left)); } .title .logo { left: var(--ls); top: var(--lt); } .title .logo img { width: var(--lw); } #ui .title .menu { left: var(--ls); width: var(--lw); top: calc(var(--lt) + var(--lw) * .69 + var(--u) * 1.2); } }
 
 /* short phones and tablets held upright: Play stays under the small blackboard. */
 @media (orientation: portrait) and (min-aspect-ratio: 1/2) { .title .logo img { width: min(62vw, 36vh); } #ui .title .menu { gap: calc(var(--u) * 1.1); bottom: calc(var(--u) * 1.4 + env(safe-area-inset-bottom)); } #ui .title .btn.go { height: calc(var(--u) * 6.4); } #ui .title .menu .btn:not(.go) { height: 46px; } }
 @media (orientation: portrait) and (min-aspect-ratio: 1/2) and (min-width: 600px) { #ui .title .menu { gap: calc(var(--u) * .9); bottom: calc(var(--u) * 1.2 + env(safe-area-inset-bottom)); } #ui .title .btn.go { height: calc(var(--u) * 5); font-size: calc(var(--u) * 3.2) !important; } #ui .title .btn.go i { width: calc(var(--u) * 3.8); height: calc(var(--u) * 3.8); } #ui .title .menu .btn:not(.go) { height: calc(var(--u) * 3.6); font-size: calc(var(--u) * 1.9) !important; } #ui .title .menu .btn:not(.go) i { width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); } }
+
 
 /* green buttons: made by _shared/game-kit/green-button.mjs */
 .btn.go, .btn.go small { text-shadow: 0 .07em 0 var(--ink); -webkit-text-stroke: .19em var(--ink); paint-order: stroke fill; letter-spacing: .035em; }
