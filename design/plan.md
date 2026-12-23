@@ -1,6 +1,6 @@
 # Write Me: plan
 
-Folder `11-write-me`. Chat: simple English. Game: English. Remake of github.com/mrameow/writeme_old. Agreed 22 Dec 2026.
+Folder `04-write-me`. Chat: simple English. Game: English. Remake of github.com/mrameow/writeme_old. Agreed 22 Dec 2026.
 
 ## Goal
 Pupils spell and write simple English words.
@@ -22,7 +22,7 @@ Simple (48): cat hen dog pig rat bat bug cub / pan pot cup mug jug tin bed mat r
 Hard (20): frog crab milk drum / duck sock (ck) / fish shell (sh, ll) / chick (ch) / moth (th) / ring (ng) / tree bee (ee) / leaf (ea) / goat boat (oa) / corn (or) / rain (ai) / coin (oi) / chair (air)
 
 - Hard words use letter teams: single blocks, then the team slides together and says ONE sound. On the blackboard a team has its own colour, different from the other letters (teacher asked for this, 22 Dec 2026).
-- Sounds come only from `phonics-sounds-audio`. The teacher took out ow, ar, ir and oo (cow, star, jar, bird, moon, spoon, book), because Claude cannot check how they sound. "car" stays as in the other games.
+- Sounds come only from `_letter-sounds`. The teacher took out ow, ar, ir and oo (cow, star, jar, bird, moon, spoon, book), because Claude cannot check how they sound. "car" stays as in the other games.
 - A sound button screen has the 26 letters and the team sounds.
 
 ## Teacher changes while building
