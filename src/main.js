@@ -211,7 +211,7 @@ function who(remove = false) {
 }
 function sure(p) {
   clean(); view = 'title'; const L = newLayer('board pick'); el('h2', '', 'Remove this player?', L); el('div', 'one', face(p, 'big'), L); el('p', 'note', 'All cards and caps will be gone.', L); const row = el('div', 'row', '', L);
-  button('btn', 'back', 'No', row, () => { A.fx('tap'); who(); }); button('btn', 'bin', 'Yes', row, () => { A.fx('wipe'); players.splice(players.indexOf(p), 1); if (me === p) me = null; keep(); who(); });
+  button('btn', 'back', 'No', row, () => { A.fx('tap'); who(); }).dataset.back = ''; button('btn', 'bin', 'Yes', row, () => { A.fx('wipe'); players.splice(players.indexOf(p), 1); if (me === p) me = null; keep(); who(); });
 }
 const taken = (f, c) => players.some(p => p.face === f && p.colour === c), full = (f) => COLOURS.every((_, c) => taken(f, c));
 function pickFace() {
@@ -285,7 +285,7 @@ function flip(c) {
     if (opening !== o) return; const good = q.kind === 'new' || q.kind === 'up'; if (good) bits.stars(c.position.x, 0.7, c.position.z, q.kind === 'up' ? 40 : 18); if (o.turn === c) A.fx({ new: 'fresh', up: 'level', copy: 'copy', cap: 'cap' }[q.kind]); c.userData.seen = true;
     const text = q.kind === 'new' ? 'New!' : q.kind === 'up' ? LEVEL_NAME[q.lv] + '!' : q.kind === 'cap' ? `<i>${ICON.cap}</i>+1` : `${q.n} / ${q.of}`, t = el('div', 'tag ' + q.kind, text, layer); o.tags.push([t, c]); if (q.kind === 'cap') $('b', o.count).textContent = me.caps;
     /* the word comes after the sound, and only for the card that was turned last. Tap an open card to hear it again */ after({ new: 0.5, up: 0.68 }[q.kind] || 0.28, () => { if (opening === o && o.turn === c) A.word(q.word); }); if (--o.left) return;
-    after(1.2, () => { const more = me.caps >= PACKS[0].price; if (more) button('btn', 'pack', 'Packs', o.dock, () => { A.fx('tap'); shop(); }); point(onEl(button('btn go', 'box', 'My box', o.dock, () => { A.fx('tap'); page = 0; boxScreen(); })), 2.5); });
+    after(1.2, () => { const more = me.caps >= PACKS[0].price; if (more) button('btn', 'pack', 'Packs', o.dock, () => { A.fx('tap'); shop(); }).dataset.back = ''; const b = button('btn go', 'box', 'My box', o.dock, () => { A.fx('tap'); page = 0; boxScreen(); }); if (!more) b.dataset.back = ''; point(onEl(b), 2.5); });
   });
 }
 
